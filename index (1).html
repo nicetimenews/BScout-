@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BScout: скаутинг игроков Standoff 2</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#00FFAA;--bg:#121212;--fg:#FFFFFF;--panel:#1b1b1b;--line:#2e2e2e;--mut:#9a9a9a;--cut:16px}
+*{box-sizing:border-box;margin:0;border-radius:0}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.5 "Golos Text",system-ui,sans-serif}
+a{color:inherit}
+h1,h2,.nick{font-family:"Russo One","Golos Text",sans-serif;font-weight:400}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center}
+.logo img{height:44px;width:auto;display:block}
+header span{color:var(--mut);font-size:14px}
+.hero{padding:44px 0 24px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.05;max-width:700px}
+.hero p{color:var(--mut);max-width:520px;margin-top:12px}
+.tools{display:grid;gap:12px;grid-template-columns:1fr;margin:24px 0 8px}
+@media(min-width:700px){.tools{grid-template-columns:1fr 180px 180px}}
+input,select{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-left:3px solid var(--ac);padding:12px 14px;font:inherit;width:100%}
+input::placeholder{color:#777}
+.count{color:var(--mut);font-size:14px;margin:6px 0 16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding-bottom:60px}
+.cut{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.card{background:var(--line);padding:1px;text-decoration:none;display:block;transition:background .15s}
+.card:hover,.card:focus-visible{background:var(--ac)}
+.card .in{background:var(--panel);display:flex;gap:16px;padding:16px;height:100%}
+.ph{width:96px;aspect-ratio:3/4;flex:none;background:#242424;position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.empty{display:grid;place-items:center;font:400 34px "Russo One",sans-serif;color:var(--ac);background:repeating-linear-gradient(135deg,#202020 0 8px,#252525 8px 16px)}
+.nick{font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{border:1px solid var(--ac);color:var(--ac);padding:1px 8px;font-size:13px}
+.tag.rank{background:var(--ac);color:var(--bg);font-weight:700}
+.st{margin-top:10px;font-size:13px;display:flex;align-items:center;gap:8px}
+.st::before{content:"";width:8px;height:8px;background:var(--ac)}
+.st.off::before{background:#666}
+.back{display:inline-block;margin:24px 0 16px;color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line)}
+.back:hover{color:var(--ac);border-color:var(--ac)}
+.prof{display:grid;gap:28px;padding-bottom:70px}
+@media(min-width:760px){.prof{grid-template-columns:260px 1fr;gap:40px}}
+.prof .ph{width:100%;max-width:260px}
+.prof .ph.empty{font-size:80px}
+.prof h1{font-size:clamp(34px,7vw,56px);line-height:1}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0}
+.facts div{background:var(--bg);padding:12px 14px}
+.facts small{display:block;color:var(--mut);font-size:13px}
+.facts b{font-weight:500}
+h2{font-size:20px;margin:26px 0 10px}
+.ach{list-style:none;padding:0}
+.ach li{padding:10px 0 10px 22px;border-top:1px solid var(--line);position:relative}
+.ach li::before{content:"";position:absolute;left:0;top:19px;width:9px;height:9px;background:var(--ac)}
+.cts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{background:var(--ac);color:var(--bg);padding:12px 20px;font-weight:700;text-decoration:none;display:inline-block;border:0;font:700 16px "Golos Text",sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--ac)}
+.btn:hover{filter:brightness(1.12)}
+.msg{padding:40px 0;color:var(--mut)}
+.msg code{color:var(--ac)}
+.tabs{display:flex;gap:0;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 18px;text-decoration:none;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--fg);border-color:var(--ac)}
+.res{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:20px}
+.rc{background:var(--panel);border:0;margin:0}
+.shot{aspect-ratio:16/9;background:#242424;display:grid;place-items:center;color:var(--mut);font-size:13px;cursor:zoom-in;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.rc figcaption{padding:12px 14px 16px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:9;padding:20px;cursor:zoom-out}
+#lb.on{display:grid}#lb img{max-width:100%;max-height:100%;border:1px solid var(--ac)}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:20px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#" aria-label="BScout, на главную"><img src="logo.png" alt="BScout"></a>
+  <span>Standoff 2</span>
+</div></header>
+<main class="wrap" id="app"></main>
+<div id="lb"><img alt="Скриншот"></div>
+
+<script src="players.js"></script>
+<script>
+const app = document.getElementById('app');
+let players = [];
+const filters = { q: '', role: '', rank: '' };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = p => esc((p.nickname || '?').slice(0, 1).toUpperCase());
+const photo = p => p.photo
+  ? `<div class="ph cut"><img src="${esc(p.photo)}" alt="Фото ${esc(p.nickname)}" loading="lazy" onerror="this.parentNode.className='ph cut empty';this.parentNode.textContent='${initials(p)}'"></div>`
+  : `<div class="ph cut empty" aria-hidden="true">${initials(p)}</div>`;
+const isOpen = p => /ищет|рассматр/i.test(p.status || '');
+const uniq = key => [...new Set(players.flatMap(p => [].concat(p[key] || [])).filter(Boolean))].sort();
+
+function contactLinks(c = {}) {
+  const out = [];
+  if (c.telegram) out.push(`<a class="btn" href="https://t.me/${esc(c.telegram.replace('@',''))}" target="_blank" rel="noopener">Написать в Telegram</a>`);
+  if (c.discord) out.push(`<button class="btn alt" data-copy="${esc(c.discord)}">Discord: ${esc(c.discord)}</button>`);
+  if (c.vk) out.push(`<a class="btn alt" href="${esc(c.vk)}" target="_blank" rel="noopener">ВКонтакте</a>`);
+  return out.join('') || '<span class="sub">Контакты не указаны</span>';
+}
+
+function card(p) {
+  return `<a class="card cut" href="#${esc(p.id)}"><div class="in">${photo(p)}
+    <div><div class="nick">${esc(p.nickname)}</div>
+    <div class="sub">${esc(p.name)}${p.age ? ', ' + esc(p.age) : ''}</div>
+    <div class="tags">${p.rank ? `<span class="tag rank">${esc(p.rank)}</span>` : ''}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
+    <div class="st ${isOpen(p) ? '' : 'off'}">${esc(p.status || (p.team ? 'В команде ' + p.team : ''))}</div></div></div></a>`;
+}
+
+function renderList() {
+  const opts = (arr, label) => `<option value="">${label}</option>` + arr.map(v => `<option>${esc(v)}</option>`).join('');
+  app.innerHTML = `
+    <div class="tools">
+      <input id="q" type="search" placeholder="Поиск" aria-label="Поиск" value="${esc(filters.q)}">
+      <select id="role" aria-label="Роль">${opts(uniq('roles'), 'Любая роль')}</select>
+      <select id="rank" aria-label="Ранг">${opts(uniq('rank'), 'Любой ранг')}</select>
+    </div>
+    <div class="count" id="count"></div><div class="grid" id="grid"></div>`;
+  const role = document.getElementById('role'), rank = document.getElementById('rank');
+  role.value = filters.role; rank.value = filters.rank;
+  const apply = () => {
+    const q = filters.q.trim().toLowerCase();
+    const list = players.filter(p =>
+      (!q || [p.nickname, p.name, p.city, p.team].join(' ').toLowerCase().includes(q)) &&
+      (!filters.role || (p.roles || []).includes(filters.role)) &&
+      (!filters.rank || p.rank === filters.rank));
+    document.getElementById('count').textContent = `Найдено игроков: ${list.length}`;
+    document.getElementById('grid').innerHTML = list.length ? list.map(card).join('') : '<div class="msg">Никого не нашли. Сбрось фильтры или измени запрос.</div>';
+  };
+  document.getElementById('q').addEventListener('input', e => { filters.q = e.target.value; apply(); });
+  role.addEventListener('change', e => { filters.role = e.target.value; apply(); });
+  rank.addEventListener('change', e => { filters.rank = e.target.value; apply(); });
+  apply();
+}
+
+function renderProfile(p, tab) {
+  const fact = (k, v) => v ? `<div><small>${k}</small><b>${esc(v)}</b></div>` : '';
+  const res = p.results || [];
+  document.title = `${p.nickname} | BScout`;
+  const info = `<div class="facts">${fact('Имя', p.name)}${fact('Возраст', p.age)}${fact('Город', p.city)}${fact('Команда', p.team || 'Свободный агент')}${fact('Статус', p.status)}</div>
+      ${p.about ? `<h2>Об игроке</h2><p>${esc(p.about)}</p>` : ''}
+      ${(p.achievements||[]).length ? `<h2>Достижения</h2><ul class="ach">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      <h2>Связаться</h2><div class="cts">${contactLinks(p.contacts)}</div>`;
+  const results = res.length ? `<div class="res">${res.map(r => `<figure class="rc cut">
+      <div class="shot" ${r.screenshot ? `data-full="${esc(r.screenshot)}" tabindex="0" role="button" aria-label="Открыть скриншот"` : ''}>${r.screenshot ? `<img src="${esc(r.screenshot)}" alt="Скриншот: ${esc(r.team)}" loading="lazy" onerror="this.parentNode.textContent='Скриншот не найден'">` : 'Скриншот не добавлен'}</div>
+      <figcaption><div class="nick">${esc(r.team)}</div><div class="sub">${[r.event, r.date].filter(Boolean).map(esc).join(', ')}</div>
+      ${r.result ? `<div class="tags"><span class="tag rank">${esc(r.result)}</span></div>` : ''}</figcaption></figure>`).join('')}</div>`
+    : '<div class="msg">Результаты пока не добавлены.</div>';
+  const on = tab === 'results';
+  app.innerHTML = `<a class="back" href="#">Все игроки</a>
+    <article class="prof"><div>${photo(p)}</div><div>
+      <h1>${esc(p.nickname)}</h1>
+      <div class="tags">${p.rank ? `<span class="tag rank">${esc(p.rank)}</span>` : ''}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
+      <nav class="tabs"><a href="#${esc(p.id)}" class="${on ? '' : 'on'}">Профиль</a><a href="#${esc(p.id)}/results" class="${on ? 'on' : ''}">Результаты (${res.length})</a></nav>
+      ${on ? results : info}
+    </div></article>`;
+  window.scrollTo(0, 0);
+}
+
+function route() {
+  const [id, tab] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const p = players.find(x => x.id === id);
+  document.title = 'BScout: скаутинг игроков Standoff 2';
+  p ? renderProfile(p, tab) : renderList();
+}
+
+const lb = document.getElementById('lb');
+const openShot = el => { lb.querySelector('img').src = el.dataset.full; lb.classList.add('on'); };
+lb.addEventListener('click', () => lb.classList.remove('on'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') lb.classList.remove('on');
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.full) openShot(e.target);
+});
+document.addEventListener('click', e => {
+  const sh = e.target.closest('[data-full]');
+  if (sh) return openShot(sh);
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const text = b.dataset.copy, old = b.textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+    () => { b.textContent = 'Скопировано'; setTimeout(() => b.textContent = old, 1500); },
+    () => { b.textContent = text; });
+});
+
+if (typeof PLAYERS === 'undefined') {
+  app.innerHTML = `<div class="msg"><h2>Не удалось загрузить players.js</h2><p>Проверь, что файл <code>players.js</code> лежит рядом с index.html и в нём нет синтаксических ошибок: пропущенной запятой между игроками или кавычки.</p></div>`;
+} else {
+  players = PLAYERS;
+  route();
+  window.addEventListener('hashchange', route);
+}
+</script>
+</body>
+</html>
