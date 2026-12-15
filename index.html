@@ -32,7 +32,13 @@ input::placeholder{color:#777}
 .cut{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
 .card{background:var(--line);padding:1px;text-decoration:none;display:block;transition:background .15s}
 .card:hover,.card:focus-visible{background:var(--ac)}
-.card .in{background:var(--panel);display:flex;gap:16px;padding:16px;height:100%}
+.card .in{background:var(--panel);display:flex;gap:16px;padding:16px;height:100%;position:relative;overflow:hidden}
+.in>*{position:relative;z-index:1}
+.flag{position:absolute;pointer-events:none;background-size:cover;background-position:center;opacity:.2;z-index:0;-webkit-mask-image:linear-gradient(to left,#000 15%,transparent 95%);mask-image:linear-gradient(to left,#000 15%,transparent 95%)}
+.in>.flag{inset:0 0 0 25%;z-index:0}
+.prof{position:relative}
+.prof>*{position:relative;z-index:1}
+.prof>.flag{inset:-10px 0 auto 0;height:380px;opacity:.14;z-index:0;-webkit-mask-image:linear-gradient(to bottom left,#000 10%,transparent 70%);mask-image:linear-gradient(to bottom left,#000 10%,transparent 70%)}
 .ph{width:96px;aspect-ratio:3/4;flex:none;background:#242424;position:relative;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph.empty{display:grid;place-items:center;font:400 34px "Russo One",sans-serif;color:var(--ac);background:repeating-linear-gradient(135deg,#202020 0 8px,#252525 8px 16px)}
@@ -93,6 +99,9 @@ let players = [];
 const filters = { q: '', role: '', rank: '' };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const flagUrl = c => `https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.5.0/flags/4x3/${String(c).toLowerCase()}.svg`;
+const countryName = c => { if (!c) return ''; try { return new Intl.DisplayNames(['ru'], { type: 'region' }).of(String(c).toUpperCase()) || c; } catch { return c; } };
+const flagBg = p => p.country ? `<div class="flag" style="background-image:url('${flagUrl(p.country)}')" aria-hidden="true"></div>` : '';
 const initials = p => esc((p.nickname || '?').slice(0, 1).toUpperCase());
 const photo = p => p.photo
   ? `<div class="ph cut"><img src="${esc(p.photo)}" alt="Фото ${esc(p.nickname)}" loading="lazy" onerror="this.parentNode.className='ph cut empty';this.parentNode.textContent='${initials(p)}'"></div>`
@@ -109,7 +118,7 @@ function contactLinks(c = {}) {
 }
 
 function card(p) {
-  return `<a class="card cut" href="#${esc(p.id)}"><div class="in">${photo(p)}
+  return `<a class="card cut" href="#${esc(p.id)}"><div class="in">${flagBg(p)}${photo(p)}
     <div><div class="nick">${esc(p.nickname)}</div>
     <div class="sub">${esc(p.name)}${p.age ? ', ' + esc(p.age) : ''}</div>
     <div class="tags">${p.rank ? `<span class="tag rank">${esc(p.rank)}</span>` : ''}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
@@ -130,7 +139,7 @@ function renderList() {
   const apply = () => {
     const q = filters.q.trim().toLowerCase();
     const list = players.filter(p =>
-      (!q || [p.nickname, p.name, p.city, p.team].join(' ').toLowerCase().includes(q)) &&
+      (!q || [p.nickname, p.name, p.city, p.team, countryName(p.country)].join(' ').toLowerCase().includes(q)) &&
       (!filters.role || (p.roles || []).includes(filters.role)) &&
       (!filters.rank || p.rank === filters.rank));
     document.getElementById('count').textContent = `Найдено игроков: ${list.length}`;
@@ -146,7 +155,7 @@ function renderProfile(p, tab) {
   const fact = (k, v) => v ? `<div><small>${k}</small><b>${esc(v)}</b></div>` : '';
   const res = p.results || [];
   document.title = `${p.nickname} | BScout`;
-  const info = `<div class="facts">${fact('Имя', p.name)}${fact('Возраст', p.age)}${fact('Город', p.city)}${fact('Команда', p.team || 'Свободный агент')}${fact('Статус', p.status)}</div>
+  const info = `<div class="facts">${fact('Имя', p.name)}${fact('Возраст', p.age)}${fact('Страна', countryName(p.country))}${fact('Город', p.city)}${fact('Команда', p.team || 'Свободный агент')}${fact('Статус', p.status)}</div>
       ${p.about ? `<h2>Об игроке</h2><p>${esc(p.about)}</p>` : ''}
       ${(p.achievements||[]).length ? `<h2>Достижения</h2><ul class="ach">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       <h2>Связаться</h2><div class="cts">${contactLinks(p.contacts)}</div>`;
@@ -157,7 +166,7 @@ function renderProfile(p, tab) {
     : '<div class="msg">Результаты пока не добавлены.</div>';
   const on = tab === 'results';
   app.innerHTML = `<a class="back" href="#">Все игроки</a>
-    <article class="prof"><div>${photo(p)}</div><div>
+    <article class="prof">${flagBg(p)}<div>${photo(p)}</div><div>
       <h1>${esc(p.nickname)}</h1>
       <div class="tags">${p.rank ? `<span class="tag rank">${esc(p.rank)}</span>` : ''}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
       <nav class="tabs"><a href="#${esc(p.id)}" class="${on ? '' : 'on'}">Профиль</a><a href="#${esc(p.id)}/results" class="${on ? 'on' : ''}">Результаты (${res.length})</a></nav>
