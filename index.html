@@ -101,6 +101,13 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:
 <main class="wrap" id="app"></main>
 <div id="lb"><img alt="Скриншот"></div>
 
+<script>
+window.__pe = '';
+window.addEventListener('error', e => {
+  if (e.target && e.target.tagName === 'SCRIPT' && /players\.js/.test(e.target.src)) window.__pe = 'Файл players.js не найден или не открылся.';
+  else if (e.filename && /players\.js/.test(e.filename)) window.__pe = e.message + (e.lineno ? ' (строка ' + e.lineno + ')' : '');
+}, true);
+</script>
 <script src="players.js"></script>
 <script>
 const app = document.getElementById('app');
@@ -254,7 +261,7 @@ document.addEventListener('click', e => {
 });
 
 if (typeof PLAYERS === 'undefined') {
-  app.innerHTML = `<div class="msg"><h2>Не удалось загрузить players.js</h2><p>Проверь, что файл <code>players.js</code> лежит рядом с index.html и в нём нет синтаксических ошибок: пропущенной запятой между игроками или кавычки.</p></div>`;
+  app.innerHTML = `<div class="msg"><h2>Не удалось загрузить players.js</h2><p>Проверь, что файл <code>players.js</code> лежит рядом с index.html и в нём нет синтаксических ошибок: пропущенной запятой между игроками или кавычки.</p>${window.__pe ? `<p style="margin-top:12px">Что пишет браузер: <code>${esc(window.__pe)}</code></p>` : ''}</div>`;
 } else {
   players = PLAYERS;
   route();
