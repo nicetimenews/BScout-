@@ -25,7 +25,7 @@ const PLAYERS = [
     },
     "results": [
       {
-        "screenshot": "screenshots/7777777-1.jpg"
+        "screenshot": "screenshots/7777777.jpg"
       }
     ]
   }
