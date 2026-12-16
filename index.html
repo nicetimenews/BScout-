@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5RFB6BD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BScout: скаутинг игроков Standoff 2</title>
@@ -23,6 +17,15 @@ h1,h2,.nick{font-family:"Russo One","Golos Text",sans-serif;font-weight:400}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
 header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.hr{display:flex;align-items:center;gap:14px}
+.plus{width:40px;height:40px;background:var(--ac);display:grid;place-items:center;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.plus svg{width:18px;height:18px}
+.plus:hover{filter:brightness(1.15)}
+.emb{height:34px;width:auto;display:block}
+.emb.big{height:72px}
+.rk{display:inline-flex;align-items:center;gap:8px}
+.rk b{font:400 16px "Russo One",sans-serif}
+.rk.big b{font-size:24px}
 .logo{display:flex;align-items:center}
 .logo img{height:44px;width:auto;display:block}
 header span{color:var(--mut);font-size:14px}
@@ -50,7 +53,7 @@ input::placeholder{color:#777}
 .ph.empty{display:grid;place-items:center;font:400 34px "Russo One",sans-serif;color:var(--ac);background:repeating-linear-gradient(135deg,#202020 0 8px,#252525 8px 16px)}
 .nick{font-size:22px;line-height:1.1;overflow-wrap:anywhere}
 .sub{color:var(--mut);font-size:14px;margin-top:2px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;align-items:center}
 .tag{border:1px solid var(--ac);color:var(--ac);padding:1px 8px;font-size:13px}
 .tag.rank{background:var(--ac);color:var(--bg);font-weight:700}
 .st{margin-top:10px;font-size:13px;display:flex;align-items:center;gap:8px}
@@ -93,7 +96,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:
 <body>
 <header><div class="wrap">
   <a class="logo" href="#" aria-label="BScout, на главную"><img src="logo.png" alt="BScout"></a>
-  <span>Standoff 2</span>
+  <div class="hr"><span>Standoff 2</span><a class="plus" href="https://t.me/Sugxr333" target="_blank" rel="noopener" aria-label="Подать анкету в Telegram" title="Подать анкету"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="#121212" stroke-width="3" fill="none"/></svg></a></div>
 </div></header>
 <main class="wrap" id="app"></main>
 <div id="lb"><img alt="Скриншот"></div>
@@ -107,6 +110,42 @@ const filters = { q: '', role: '', rank: '' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const flagUrl = c => `https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.5.0/flags/4x3/${String(c).toLowerCase()}.svg`;
 const countryName = c => { if (!c) return ''; try { return new Intl.DisplayNames(['ru'], { type: 'region' }).of(String(c).toUpperCase()) || c; } catch { return c; } };
+const RANKS = ['Bronze','Silver','Gold','Phoenix','Ranger','Champion','Master','Elite','The Legend'];
+const EMBL = ['Gold','Phoenix','Ranger','Champion','Master','Elite','The Legend'];
+const EXT = ['png','webp','svg','jpg','jpeg'];
+function rankInfo(r) {
+  const t = String(r || '').trim();
+  if (!t) return { name: '', num: '', emblem: false };
+  let name, rest;
+  const m = t.match(/^(the\s*)?legend/i);
+  if (m) { name = 'The Legend'; rest = t.slice(m[0].length); }
+  else { const w = t.split(/\s+/)[0]; name = RANKS.find(x => x.toLowerCase() === w.toLowerCase()) || w; rest = t.slice(w.length); }
+  const n = rest.match(/\d+/);
+  return { name, num: n ? n[0] : '', emblem: EMBL.includes(name) };
+}
+function rankList() {
+  const used = new Set(players.map(p => rankInfo(p.rank).name).filter(Boolean));
+  const extra = [...used].filter(n => !RANKS.includes(n)).sort();
+  return RANKS.filter((n, i) => i >= 2 || used.has(n)).concat(extra);
+}
+const EMB = {};
+function embCands(name) {
+  const base = name === 'The Legend' ? ['The Legend','The_Legend','TheLegend','Legend'] : [name];
+  return [...new Set(base.flatMap(b => [b, b.toLowerCase()]))].flatMap(n => EXT.map(e => `Emblems/${encodeURI(n)}.${e}`));
+}
+function embOk(img) { EMB[img.dataset.emb].ok = +img.dataset.i; }
+function embErr(img) {
+  const e = EMB[img.dataset.emb], i = +img.dataset.i + 1;
+  if (i < e.c.length) { img.dataset.i = i; img.src = e.c[i]; }
+  else img.outerHTML = `<span class="tag rank">${esc(img.alt)}</span>`;
+}
+function rankBlock(p, big) {
+  const i = rankInfo(p.rank);
+  if (!i.name) return '';
+  if (!i.emblem) return `<span class="tag rank">${esc(p.rank)}</span>`;
+  const c = EMB[i.name] || (EMB[i.name] = { c: embCands(i.name), ok: 0 });
+  return `<span class="rk${big ? ' big' : ''}"><img class="emb${big ? ' big' : ''}" data-emb="${esc(i.name)}" data-i="${c.ok}" src="${c.c[c.ok]}" alt="${esc(i.name)}" onload="embOk(this)" onerror="embErr(this)">${i.num ? `<b>${esc(i.num)}</b>` : ''}</span>`;
+}
 const flagBg = p => p.country ? `<div class="flag" style="background-image:url('${flagUrl(p.country)}')" aria-hidden="true"></div>` : '';
 const initials = p => esc((p.nickname || '?').slice(0, 1).toUpperCase());
 const photo = p => p.photo
@@ -127,7 +166,7 @@ function card(p) {
   return `<a class="card cut" href="#${esc(p.id)}"><div class="in">${flagBg(p)}${photo(p)}
     <div><div class="nick">${esc(p.nickname)}</div>
     <div class="sub">${esc(p.name)}${p.age ? ', ' + esc(p.age) : ''}</div>
-    <div class="tags">${p.rank ? `<span class="tag rank">${esc(p.rank)}</span>` : ''}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
+    <div class="tags">${rankBlock(p, false)}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
     <div class="st ${isOpen(p) ? '' : 'off'}">${esc(p.status || (p.team ? 'В команде ' + p.team : ''))}</div></div></div></a>`;
 }
 
@@ -137,7 +176,7 @@ function renderList() {
     <div class="tools">
       <input id="q" type="search" placeholder="Поиск" aria-label="Поиск" value="${esc(filters.q)}">
       <select id="role" aria-label="Роль">${opts(uniq('roles'), 'Любая роль')}</select>
-      <select id="rank" aria-label="Ранг">${opts(uniq('rank'), 'Любой ранг')}</select>
+      <select id="rank" aria-label="Ранг">${opts(rankList(), 'Любой ранг')}</select>
     </div>
     <div class="count" id="count"></div><div class="grid" id="grid"></div>`;
   const role = document.getElementById('role'), rank = document.getElementById('rank');
@@ -147,7 +186,7 @@ function renderList() {
     const list = players.filter(p =>
       (!q || [p.nickname, p.name, p.city, p.team, countryName(p.country)].join(' ').toLowerCase().includes(q)) &&
       (!filters.role || (p.roles || []).includes(filters.role)) &&
-      (!filters.rank || p.rank === filters.rank));
+      (!filters.rank || rankInfo(p.rank).name === filters.rank));
     document.getElementById('count').textContent = `Найдено игроков: ${list.length}`;
     document.getElementById('grid').innerHTML = list.length ? list.map(card).join('') : '<div class="msg">Никого не нашли. Сбрось фильтры или измени запрос.</div>';
   };
@@ -161,7 +200,7 @@ function renderProfile(p, tab) {
   const fact = (k, v) => v ? `<div><small>${k}</small><b>${esc(v)}</b></div>` : '';
   const res = p.results || [];
   document.title = `${p.nickname} | BScout`;
-  const info = `<div class="facts">${fact('Имя', p.name)}${fact('Возраст', p.age)}${fact('Страна', countryName(p.country))}${fact('Город', p.city)}${fact('Команда', p.team || 'Свободный агент')}${fact('Статус', p.status)}</div>
+  const info = `<div class="facts">${fact('Имя', p.name)}${fact('Возраст', p.age)}${fact('Страна', countryName(p.country))}${fact('Город', p.city)}${fact('Ранг', rankInfo(p.rank).name)}${fact('Рейтинг', rankInfo(p.rank).num)}${fact('Команда', p.team || 'Свободный агент')}${fact('Статус', p.status)}</div>
       ${p.about ? `<h2>Об игроке</h2><p>${esc(p.about)}</p>` : ''}
       ${(p.achievements||[]).length ? `<h2>Достижения</h2><ul class="ach">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       <h2>Связаться</h2><div class="cts">${contactLinks(p.contacts)}</div>`;
@@ -174,7 +213,7 @@ function renderProfile(p, tab) {
   app.innerHTML = `<a class="back" href="#">Все игроки</a>
     <article class="prof">${flagBg(p)}<div>${photo(p)}</div><div>
       <h1>${esc(p.nickname)}</h1>
-      <div class="tags">${p.rank ? `<span class="tag rank">${esc(p.rank)}</span>` : ''}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
+      <div class="tags">${rankBlock(p, true)}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
       <nav class="tabs"><a href="#${esc(p.id)}" class="${on ? '' : 'on'}">Профиль</a><a href="#${esc(p.id)}/results" class="${on ? 'on' : ''}">Результаты (${res.length})</a></nav>
       ${on ? results : info}
     </div></article>`;
@@ -187,6 +226,14 @@ function route() {
   document.title = 'BScout: скаутинг игроков Standoff 2';
   p ? renderProfile(p, tab) : renderList();
 }
+
+document.querySelector('.logo').addEventListener('click', e => {
+  e.preventDefault();
+  filters.q = filters.role = filters.rank = '';
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  route();
+  window.scrollTo(0, 0);
+});
 
 const lb = document.getElementById('lb');
 const openShot = el => { lb.querySelector('img').src = el.dataset.full; lb.classList.add('on'); };
