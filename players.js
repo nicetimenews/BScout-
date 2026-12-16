@@ -10,10 +10,9 @@ const PLAYERS = [
     "roles": [
       "IGL"
     ],
-    "rank": "The Legend",
+    "rank": "Phoenix",
     "team": "",
     "status": "Ищет команду",
-    "photo": "photos/7777777.jpg",
     "about": "Ya Rasul",
     "achievements": [
       "3x MAJOR WINNER",
@@ -22,11 +21,22 @@ const PLAYERS = [
     ],
     "contacts": {
       "telegram": "Sugxr333"
-    },
-    "results": [
-      {
-        "screenshot": "screenshots/7777777.jpg"
-      }
+    }
+  },
+  {
+    "id": "135076833",
+    "nickname": "akka",
+    "name": "Абайхан",
+    "age": 14,
+    "country": "KZ",
+    "roles": [
+      "Entry"
+    ],
+    "rank": "The Legend 2300",
+    "team": "talap",
+    "status": "Ищет команду",
+    "achievements": [
+      "Резы https://t.me/akkaGg12"
     ]
   }
 ];
