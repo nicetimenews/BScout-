@@ -36,7 +36,10 @@ const PLAYERS = [
     "team": "talap",
     "status": "Ищет команду",
     "achievements": [
-      "Резы https://t.me/akkaGg12"
+      "Резы tgc: akkaGg12"
     ]
+    "contacts": {
+      "telegram": "@akka202020"
+}
   }
 ];
