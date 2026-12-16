@@ -41,5 +41,27 @@ const PLAYERS = [
     "contacts": {
       "telegram": "akka202020"
     }
+  },
+  {
+    "id": "167988479",
+    "nickname": "GROW",
+    "name": "Демид",
+    "age": 15,
+    "country": "BY",
+    "city": "Minsk",
+    "roles": [
+      "Entry",
+      "IGL"
+    ],
+    "rank": "Phoenix",
+    "team": "",
+    "status": "Ищет команду",
+    "about": "Active 17-19 MSK",
+    "achievements": [
+      "Апнул Голд 4 в Дуелях почти феникс"
+    ],
+    "contacts": {
+      "telegram": "Fedosina75"
+    }
   }
 ];
