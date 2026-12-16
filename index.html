@@ -109,6 +109,14 @@ window.addEventListener('error', e => {
 }, true);
 </script>
 <script src="players.js?v=20261216-2"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+}
+</script>
 <script>
 const app = document.getElementById('app');
 let players = [];
