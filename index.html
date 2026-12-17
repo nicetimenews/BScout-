@@ -110,6 +110,14 @@ h2{font-size:20px;margin:26px 0 10px}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .shot{position:relative}
 .shot .n{position:absolute;right:0;bottom:0;background:var(--ac);color:#121212;font-weight:700;font-size:13px;padding:2px 8px}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:10px 0 14px}
+.fc-m{background:var(--panel);border-left:3px solid var(--c);padding:12px 14px}
+.fc-m small{display:block;color:var(--mut);font-size:13px}
+.fc-m b{display:block;font:400 30px/1.1 "Russo One",sans-serif;color:var(--c)}
+.fc-m em{display:block;font-style:normal;color:var(--mut);font-size:12px;margin-top:2px}
+.fc-m i{display:block;height:4px;background:var(--line);margin-top:10px;position:relative}
+.fc-m i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c)}
+.fc-none{color:var(--mut);border:1px solid var(--line);padding:12px 14px;background:var(--panel)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:20px 0}
 </style>
 </head>
@@ -312,6 +320,40 @@ function shotBlock(r) {
   if (u) return `<a class="shot lnk" href="${esc(u)}" target="_blank" rel="noopener"><span><b>Открыть в ${esc(linkKind(u))}</b><small>${esc(new URL(u).hostname.replace(/^www\./, ''))}</small></span></a>`;
   return '<div class="shot">Скриншот не добавлен</div>';
 }
+const FCC = { good: '#00FFAA', mid: '#FFBF00', bad: '#C21010' };
+// Уровни и цвета ELO по лестнице Cyber Faceit (min = нижняя граница уровня)
+const ELO_LEVELS = [
+  { lvl: 1,  min: 0,    color: '#D9D9D9' },
+  { lvl: 2,  min: 200,  color: '#1CE400' },
+  { lvl: 3,  min: 400,  color: '#1CE400' },
+  { lvl: 4,  min: 600,  color: '#FFC800' },
+  { lvl: 5,  min: 900,  color: '#FFC800' },
+  { lvl: 6,  min: 1100, color: '#FFC800' },
+  { lvl: 7,  min: 1400, color: '#FFC800' },
+  { lvl: 8,  min: 1600, color: '#FF6309' },
+  { lvl: 9,  min: 1800, color: '#FF6309' },
+  { lvl: 10, min: 2000, color: '#FF1F1F' }
+];
+const fcNum = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
+const fcRK = v => v >= 1.1 ? FCC.good : v >= 0.9 ? FCC.mid : FCC.bad;
+const fcAVG = v => v >= 20 ? FCC.good : v >= 10 ? FCC.mid : FCC.bad;
+const fcLvl = v => { let l = ELO_LEVELS[0]; for (const x of ELO_LEVELS) if (v >= x.min) l = x; return l; };
+const fcELO = v => fcLvl(v).color;
+function faceitBlock(p) {
+  const f = p.faceit;
+  if (!f || typeof f !== 'object') return '<h2>Cyber Faceit</h2><div class="fc-none">У игрока нет Cyber Faceit</div>';
+  const items = [['Rating', f.rating, fcRK, 2], ['KD', f.kd, fcRK, 2], ['AVG', f.avg, fcAVG, 40], ['ELO', f.elo, fcELO, 2000]];
+  const cells = items.map(([label, raw, fn, max]) => {
+    const n = fcNum(raw);
+    if (n === null) return '';
+    const w = Math.max(4, Math.min(100, n / max * 100));
+    const extra = label === 'ELO' ? `<em>Уровень ${fcLvl(n).lvl}</em>` : '';
+    return `<div class="fc-m" style="--c:${fn(n)};--w:${w}%"><small>${label}</small><b>${esc(n)}</b>${extra}<i></i></div>`;
+  }).join('');
+  const u = safeUrl(f.url);
+  return `<h2>Cyber Faceit</h2>${cells ? `<div class="fc">${cells}</div>` : '<div class="fc-none">Статистика не заполнена</div>'}`
+    + (u ? `<a class="btn alt" href="${esc(u)}" target="_blank" rel="noopener">Профиль на Faceit</a>` : '');
+}
 function card(p) {
   return `<a class="card cut" href="#${esc(p.id)}"><div class="in">${flagBg(p)}${photo(p)}
     <div><div class="nick">${esc(p.nickname)}</div>
@@ -355,6 +397,7 @@ function renderProfile(p, tab) {
   const res = p.results || [];
   document.title = `${p.nickname} | BScout`;
   const info = `<div class="facts">${fact('Имя', p.name)}${fact('Возраст', p.age)}${fact('Страна', countryName(p.country))}${fact('Город', p.city)}${fact('Ранг', rankInfo(p.rank).name)}${fact('Рейтинг', rankInfo(p.rank).num)}${fact('Команда', p.team || 'Свободный агент')}${fact('Статус', p.status)}</div>
+      ${faceitBlock(p)}
       ${p.about ? `<h2>Об игроке</h2><p>${esc(p.about)}</p>` : ''}
       ${(p.achievements||[]).length ? `<h2>Достижения</h2><ul class="ach">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       <h2>Связаться</h2><div class="cts">${contactLinks(p.contacts)}</div>`;
