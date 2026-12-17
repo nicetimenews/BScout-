@@ -102,6 +102,14 @@ h2{font-size:20px;margin:26px 0 10px}
 .rc figcaption{padding:12px 14px 16px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:9;padding:20px;cursor:zoom-out}
 #lb.on{display:grid}#lb img{max-width:100%;max-height:100%;border:1px solid var(--ac)}
+.lbn{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:64px;background:var(--ac);color:#121212;border:0;font:700 32px/1 sans-serif;cursor:pointer;display:none}
+#lb.multi .lbn{display:block}.lbn.prev{left:8px}.lbn.next{right:8px}
+.thumbs{display:flex;gap:6px;padding:8px 14px 0}
+.thumbs div{flex:1;max-width:64px;aspect-ratio:16/9;background:#242424;overflow:hidden;cursor:zoom-in;border:1px solid var(--line)}
+.thumbs div:hover{border-color:var(--ac)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.shot{position:relative}
+.shot .n{position:absolute;right:0;bottom:0;background:var(--ac);color:#121212;font-weight:700;font-size:13px;padding:2px 8px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:20px 0}
 </style>
 </head>
@@ -111,7 +119,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:
   <div class="hr"><span>Standoff 2</span><a class="plus" href="https://t.me/Sugxr333" target="_blank" rel="noopener" aria-label="Подать анкету в Telegram" title="Подать анкету"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14" stroke="#121212" stroke-width="3" fill="none"/></svg></a></div>
 </div></header>
 <main class="wrap" id="app"></main>
-<div id="lb"><img alt="Скриншот"></div>
+<div id="lb"><img alt="Скриншот"><button class="lbn prev" type="button" aria-label="Назад">‹</button><button class="lbn next" type="button" aria-label="Вперёд">›</button></div>
 
 <script>
 window.__pe = '';
@@ -285,9 +293,17 @@ function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+function shotList(r) {
+  const l = Array.isArray(r.screenshots) ? r.screenshots : (r.screenshot ? [r.screenshot] : []);
+  return l.filter(Boolean).slice(0, 5);
+}
 function shotBlock(r) {
-  const u = safeUrl(r.link);
-  if (r.screenshot) return `<div class="shot" data-full="${esc(r.screenshot)}" tabindex="0" role="button" aria-label="Открыть скриншот"><img src="${esc(r.screenshot)}" alt="Скриншот: ${esc(r.team)}" loading="lazy" onerror="this.parentNode.textContent='Скриншот не найден'"></div>`;
+  const l = shotList(r), u = safeUrl(r.link);
+  if (l.length) {
+    const main = `<div class="shot" data-full="${esc(l[0])}" data-i="0" tabindex="0" role="button" aria-label="Открыть скриншот"><img src="${esc(l[0])}" alt="Скриншот: ${esc(r.team)}" loading="lazy" onerror="this.parentNode.textContent='Скриншот не найден'">${l.length > 1 ? `<span class="n">1/${l.length}</span>` : ''}</div>`;
+    const th = l.length > 1 ? `<div class="thumbs">${l.map((x, i) => `<div data-full="${esc(x)}" data-i="${i}" tabindex="0" role="button" aria-label="Скриншот ${i + 1}"><img src="${esc(x)}" alt="" loading="lazy"></div>`).join('')}</div>` : '';
+    return main + th;
+  }
   if (u) return `<a class="shot lnk" href="${esc(u)}" target="_blank" rel="noopener"><span><b>Открыть в ${esc(linkKind(u))}</b><small>${esc(new URL(u).hostname.replace(/^www\./, ''))}</small></span></a>`;
   return '<div class="shot">Скриншот не добавлен</div>';
 }
@@ -322,22 +338,4 @@ function renderList() {
     document.getElementById('count').textContent = `Найдено игроков: ${list.length}`;
     document.getElementById('grid').innerHTML = list.length ? list.map(card).join('') : '<div class="msg">Никого не нашли. Сбрось фильтры или измени запрос.</div>';
   };
-  document.getElementById('q').addEventListener('input', e => { filters.q = e.target.value; apply(); });
-  role.addEventListener('change', e => { filters.role = e.target.value; apply(); });
-  rank.addEventListener('change', e => { filters.rank = e.target.value; apply(); });
-  apply();
-}
-
-function renderProfile(p, tab) {
-  stopTeamBannerRotation();
-  const fact = (k, v) => v ? `<div><small>${k}</small><b>${esc(v)}</b></div>` : '';
-  const res = p.results || [];
-  document.title = `${p.nickname} | BScout`;
-  const info = `<div class="facts">${fact('Имя', p.name)}${fact('Возраст', p.age)}${fact('Страна', countryName(p.country))}${fact('Город', p.city)}${fact('Ранг', rankInfo(p.rank).name)}${fact('Рейтинг', rankInfo(p.rank).num)}${fact('Команда', p.team || 'Свободный агент')}${fact('Статус', p.status)}</div>
-      ${p.about ? `<h2>Об игроке</h2><p>${esc(p.about)}</p>` : ''}
-      ${(p.achievements||[]).length ? `<h2>Достижения</h2><ul class="ach">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
-      <h2>Связаться</h2><div class="cts">${contactLinks(p.contacts)}</div>`;
-  const results = res.length ? `<div class="res">${res.map(r => `<figure class="rc cut">
-      ${shotBlock(r)}
-      <figcaption><div class="nick">${esc(r.team)}</div><div class="sub">${[r.event, r.date].filter(Boolean).map(esc).join(', ')}</div>
-      ${r.result ? `<div class="tags"><sp
+  document.getElementById('q').addEventListener('inpu
