@@ -5,22 +5,18 @@ const PLAYERS = [
     "nickname": "B1mba",
     "name": "Rasul",
     "age": 18,
-    "country": "KZ",
-    "city": "Astana",
-    "roles": [
-      "SUPER"
-    ],
+    "country": "JP",
+    "city": "Tokio",
     "rank": "The Legend",
-    "team": "",
-    "status": " ",
-    "about": "IM B1MBA",
-    "achievements": [
-      "3x MAJOR WINNER",
-      "4x MAJOR MVP",
-      "TOP1 CF RANKING"
-    ],
+    "team": "US69",
     "contacts": {
       "telegram": "Sugxr333"
+    },
+    "faceit": {
+      "rating": 0.78,
+      "kd": 0.56,
+      "avg": 8.1,
+      "elo": 380
     }
   },
   {
@@ -120,4 +116,3 @@ const PLAYERS = [
     }
   }
 ];
-
