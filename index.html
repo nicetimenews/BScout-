@@ -133,8 +133,10 @@ window.addEventListener('error', e => {
   else if (e.filename && /teams\.js/.test(e.filename)) window.__te = e.message + (e.lineno ? ' (строка ' + e.lineno + ')' : '');
 }, true);
 </script>
-<script src="players.js?v=20261216-2"></script>
-<script src="teams.js?v=20261216-1"></script>
+<script>
+// Метка времени в адресе файлов данных: Telegram и браузеры всегда берут свежие players.js и teams.js
+document.write('<script src="players.js?v=' + Date.now() + '"><\/script><script src="teams.js?v=' + Date.now() + '"><\/script>');
+</script>
 <script>
 (function () {
   var t = document.createElement('script');
@@ -335,6 +337,4 @@ function renderList() {
   const apply = () => {
     const q = filters.q.trim().toLowerCase();
     const list = players.filter(p =>
-      (!q || [p.nickname, p.name, p.id, p.city, p.team, countryName(p.country)].join(' ').toLowerCase().includes(q)) &&
-      (!filters.role || (p.roles || []).includes(filters.role)) &&
-      (!filters.rank || rankInfo(p.rank).nam
+      (!q || [p.nickname, p.name, p.id, p.city, p.team, countryName(p.cou
