@@ -1,19 +1,19 @@
 // Список игроков. Файл собран через admin.html.
 const PLAYERS = [
   {
-    "id": "7777777",
+    "id": "777",
     "nickname": "B1mba",
     "name": "Rasul",
     "age": 18,
     "country": "KZ",
     "city": "Astana",
     "roles": [
-      "IGL"
+      "SUPER"
     ],
     "rank": "The Legend",
     "team": "",
     "status": "Ищет команду",
-    "about": "Ya Rasul",
+    "about": "IM B1MBA",
     "achievements": [
       "3x MAJOR WINNER",
       "4x MAJOR MVP",
