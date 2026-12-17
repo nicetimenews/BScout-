@@ -124,7 +124,9 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:
 <script>
 window.__pe = '';
 window.__te = '';
+window.__errs = [];
 window.addEventListener('error', e => {
+  window.__errs.push((e.message || (e.target && e.target.src ? 'не загрузился ' + e.target.src : 'ошибка')) + (e.filename ? ' [' + e.filename.split('/').pop() + ':' + e.lineno + ']' : ''));
   if (e.target && e.target.tagName === 'SCRIPT' && /players\.js/.test(e.target.src)) window.__pe = 'Файл players.js не найден или не открылся.';
   else if (e.filename && /players\.js/.test(e.filename)) window.__pe = e.message + (e.lineno ? ' (строка ' + e.lineno + ')' : '');
   else if (e.target && e.target.tagName === 'SCRIPT' && /teams\.js/.test(e.target.src)) window.__te = 'Файл teams.js не найден или не открылся.';
@@ -133,13 +135,14 @@ window.addEventListener('error', e => {
 </script>
 <script src="players.js?v=20261216-2"></script>
 <script src="teams.js?v=20261216-1"></script>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-if (window.Telegram && window.Telegram.WebApp) {
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-}
+(function () {
+  var t = document.createElement('script');
+  t.src = 'https://telegram.org/js/telegram-web-app.js';
+  t.async = true;
+  t.onload = function () { try { var tg = window.Telegram && window.Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {} };
+  document.head.appendChild(t);
+})();
 </script>
 <script>
 const app = document.getElementById('app');
@@ -334,8 +337,4 @@ function renderList() {
     const list = players.filter(p =>
       (!q || [p.nickname, p.name, p.id, p.city, p.team, countryName(p.country)].join(' ').toLowerCase().includes(q)) &&
       (!filters.role || (p.roles || []).includes(filters.role)) &&
-      (!filters.rank || rankInfo(p.rank).name === filters.rank));
-    document.getElementById('count').textContent = `Найдено игроков: ${list.length}`;
-    document.getElementById('grid').innerHTML = list.length ? list.map(card).join('') : '<div class="msg">Никого не нашли. Сбрось фильтры или измени запрос.</div>';
-  };
-  document.getElementById('q').addEventListener('inpu
+      (!filters.rank || rankInfo(p.rank).nam
