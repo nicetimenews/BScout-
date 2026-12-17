@@ -5,24 +5,22 @@ const PLAYERS = [
     "nickname": "B1mba",
     "name": "Rasul",
     "age": 18,
-    "country": "JP",
-    "city": "Tokio",
+    "country": "KZ",
+    "city": "Astana",
+    "roles": [
+      "SUPER"
+    ],
     "rank": "The Legend",
-    "team": "US69",
-    "about": "OWNER",
+    "team": "",
+    "status": " ",
+    "about": "IM B1MBA",
     "achievements": [
-      "3X MAJOR MVP",
-      "4X MAJOR WINNER",
-      "TOP 1 FACEIT"
+      "3x MAJOR WINNER",
+      "4x MAJOR MVP",
+      "TOP1 CF RANKING"
     ],
     "contacts": {
       "telegram": "Sugxr333"
-    },
-    "faceit": {
-      "rating": 1.75,
-      "kd": 1.8,
-      "avg": 28,
-      "elo": 4750
     }
   },
   {
@@ -96,5 +94,30 @@ const PLAYERS = [
         ]
       }
     ]
+  },
+  {
+    "id": "103277653",
+    "nickname": "sda",
+    "name": "Данил",
+    "age": 18,
+    "country": "RU",
+    "roles": [
+      "Sniper",
+      "IGL"
+    ],
+    "rank": "Elite",
+    "team": "",
+    "status": "Ищет команду",
+    "about": "2 года капитан в ТГ коме и 1 год капитан в ВК коме. В общем играю с 2018 года.",
+    "contacts": {
+      "telegram": "sdaxgod"
+    },
+    "faceit": {
+      "rating": 1.02,
+      "kd": 1.05,
+      "avg": 14.9,
+      "elo": 485
+    }
   }
 ];
+
