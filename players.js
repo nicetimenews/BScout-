@@ -12,7 +12,7 @@ const PLAYERS = [
     ],
     "rank": "The Legend",
     "team": "",
-    "status": "Ищет команду",
+    "status": " ",
     "about": "IM B1MBA",
     "achievements": [
       "3x MAJOR WINNER",
