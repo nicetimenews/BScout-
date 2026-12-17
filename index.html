@@ -36,6 +36,13 @@ header span{color:var(--mut);font-size:14px}
 @media(min-width:700px){.tools{grid-template-columns:1fr 180px 180px}}
 input,select{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-left:3px solid var(--ac);padding:12px 14px;font:inherit;width:100%}
 input::placeholder{color:#777}
+.team-banners{position:relative;width:100%;aspect-ratio:4/1;min-height:88px;max-height:170px;margin:16px 0 18px;overflow:hidden;background:#171717;border:1px solid var(--line)}
+.team-banners.is-empty{background:#151515}
+.team-banner{position:absolute;inset:0;display:block;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.team-banner.is-active{opacity:1;pointer-events:auto;z-index:1}
+.team-banner[hidden]{display:none}
+.team-banner img{display:block;width:100%;height:100%;object-fit:cover}
+@media(prefers-reduced-motion:reduce){.team-banner{transition:none}}
 .count{color:var(--mut);font-size:14px;margin:6px 0 16px}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding-bottom:60px}
 .cut{clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
@@ -85,6 +92,11 @@ h2{font-size:20px;margin:26px 0 10px}
 .tabs a.on{color:var(--fg);border-color:var(--ac)}
 .res{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:20px}
 .rc{background:var(--panel);border:0;margin:0}
+.shot.lnk{cursor:pointer;text-decoration:none;color:var(--fg);border-left:3px solid var(--ac);text-align:left;place-items:center start;padding:0 18px}
+.shot.lnk b{display:block;font:400 18px "Russo One",sans-serif;color:var(--ac)}
+.shot.lnk small{color:var(--mut);font-size:13px}
+.shot.lnk:hover{background:#2a2a2a}
+.rc .btn{margin-top:10px;padding:8px 14px;font-size:14px}
 .shot{aspect-ratio:16/9;background:#242424;display:grid;place-items:center;color:var(--mut);font-size:13px;cursor:zoom-in;overflow:hidden}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .rc figcaption{padding:12px 14px 16px}
@@ -103,13 +115,17 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding:
 
 <script>
 window.__pe = '';
+window.__te = '';
 window.addEventListener('error', e => {
   if (e.target && e.target.tagName === 'SCRIPT' && /players\.js/.test(e.target.src)) window.__pe = 'Файл players.js не найден или не открылся.';
   else if (e.filename && /players\.js/.test(e.filename)) window.__pe = e.message + (e.lineno ? ' (строка ' + e.lineno + ')' : '');
+  else if (e.target && e.target.tagName === 'SCRIPT' && /teams\.js/.test(e.target.src)) window.__te = 'Файл teams.js не найден или не открылся.';
+  else if (e.filename && /teams\.js/.test(e.filename)) window.__te = e.message + (e.lineno ? ' (строка ' + e.lineno + ')' : '');
 }, true);
 </script>
 <script src="players.js?v=20261216-2"></script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="teams.js?v=20261216-1"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 if (window.Telegram && window.Telegram.WebApp) {
     const tg = window.Telegram.WebApp;
@@ -169,6 +185,82 @@ const photo = p => p.photo
 const isOpen = p => /ищет|рассматр/i.test(p.status || '');
 const uniq = key => [...new Set(players.flatMap(p => [].concat(p[key] || [])).filter(Boolean))].sort();
 
+let teamBannerTimer = null;
+function stopTeamBannerRotation() {
+  if (teamBannerTimer !== null) {
+    clearInterval(teamBannerTimer);
+    teamBannerTimer = null;
+  }
+}
+function teamTelegramUrl(value) {
+  const username = String(value || '').trim().replace(/^@/, '');
+  return /^[A-Za-z0-9_]{5,32}$/.test(username) ? `https://t.me/${username}` : '';
+}
+function renderTeamBanners() {
+  stopTeamBannerRotation();
+  const host = document.getElementById('teamBanners');
+  if (!host) return;
+
+  // teams.js is optional: the player directory keeps working if it is absent.
+  const source = typeof TEAMS !== 'undefined' && Array.isArray(TEAMS) ? TEAMS : [];
+  const banners = source.filter(team => team && team.active === true &&
+    typeof team.name === 'string' && team.name.trim() &&
+    typeof team.banner === 'string' && team.banner.trim() &&
+    teamTelegramUrl(team.telegram));
+
+  // Keep the reserved banner space empty until a team is enabled in teams.js.
+  if (!banners.length) return;
+
+  host.classList.remove('is-empty');
+  host.innerHTML = banners.map((team, index) => `
+    <a class="team-banner${index === 0 ? ' is-active' : ''}"
+       href="${esc(teamTelegramUrl(team.telegram))}"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="${esc(team.name)} — набор игроков"
+       aria-hidden="${index === 0 ? 'false' : 'true'}"
+       tabindex="${index === 0 ? '0' : '-1'}"
+       title="${esc(team.name)} — набор игроков">
+      <img src="${esc(team.banner)}" alt="${esc(team.name)} — набор игроков" decoding="async">
+    </a>`).join('');
+
+  const slides = Array.from(host.querySelectorAll('.team-banner'));
+  let current = 0;
+  const visibleSlides = () => slides.filter(slide => !slide.hidden);
+  const showSlide = slide => {
+    slides.forEach(item => {
+      const active = item === slide && !item.hidden;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-hidden', active ? 'false' : 'true');
+      item.tabIndex = active ? 0 : -1;
+    });
+    current = Math.max(0, visibleSlides().indexOf(slide));
+  };
+
+  slides.forEach(slide => {
+    const img = slide.querySelector('img');
+    img.addEventListener('error', () => {
+      slide.hidden = true;
+      const visible = visibleSlides();
+      if (!visible.length) {
+        host.classList.add('is-empty');
+        return;
+      }
+      const active = visible.find(item => item.classList.contains('is-active')) || visible[0];
+      showSlide(active);
+    }, { once: true });
+  });
+
+  if (slides[0]) showSlide(slides[0]);
+  if (banners.length > 1) {
+    teamBannerTimer = setInterval(() => {
+      if (document.hidden) return;
+      const visible = visibleSlides();
+      if (visible.length < 2) return;
+      showSlide(visible[(current + 1) % visible.length]);
+    }, 6000);
+  }
+}
+
 function contactLinks(c = {}) {
   const out = [];
   if (c.telegram) out.push(`<a class="btn" href="https://t.me/${esc(c.telegram.replace('@',''))}" target="_blank" rel="noopener">Написать в Telegram</a>`);
@@ -177,6 +269,28 @@ function contactLinks(c = {}) {
   return out.join('') || '<span class="sub">Контакты не указаны</span>';
 }
 
+function safeUrl(u) {
+  let t = String(u || '').trim();
+  if (!t) return '';
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) t = 'https://' + t;
+  try { const x = new URL(t); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; }
+}
+function linkKind(u) {
+  const h = new URL(u).hostname.replace(/^www\./, '');
+  if (/(^|\.)(t\.me|telegram\.me|telegram\.org)$/.test(h)) return 'Telegram';
+  if (/(^|\.)(discord\.com|discord\.gg|discordapp\.com)$/.test(h)) return 'Discord';
+  return h;
+}
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function shotBlock(r) {
+  const u = safeUrl(r.link);
+  if (r.screenshot) return `<div class="shot" data-full="${esc(r.screenshot)}" tabindex="0" role="button" aria-label="Открыть скриншот"><img src="${esc(r.screenshot)}" alt="Скриншот: ${esc(r.team)}" loading="lazy" onerror="this.parentNode.textContent='Скриншот не найден'"></div>`;
+  if (u) return `<a class="shot lnk" href="${esc(u)}" target="_blank" rel="noopener"><span><b>Открыть в ${esc(linkKind(u))}</b><small>${esc(new URL(u).hostname.replace(/^www\./, ''))}</small></span></a>`;
+  return '<div class="shot">Скриншот не добавлен</div>';
+}
 function card(p) {
   return `<a class="card cut" href="#${esc(p.id)}"><div class="in">${flagBg(p)}${photo(p)}
     <div><div class="nick">${esc(p.nickname)}</div>
@@ -186,6 +300,7 @@ function card(p) {
 }
 
 function renderList() {
+  stopTeamBannerRotation();
   const opts = (arr, label) => `<option value="">${label}</option>` + arr.map(v => `<option>${esc(v)}</option>`).join('');
   app.innerHTML = `
     <div class="tools">
@@ -193,13 +308,15 @@ function renderList() {
       <select id="role" aria-label="Роль">${opts(uniq('roles'), 'Любая роль')}</select>
       <select id="rank" aria-label="Ранг">${opts(rankList(), 'Любой ранг')}</select>
     </div>
+    <div class="team-banners is-empty" id="teamBanners" aria-label="Баннеры команд"></div>
     <div class="count" id="count"></div><div class="grid" id="grid"></div>`;
+  renderTeamBanners();
   const role = document.getElementById('role'), rank = document.getElementById('rank');
   role.value = filters.role; rank.value = filters.rank;
   const apply = () => {
     const q = filters.q.trim().toLowerCase();
     const list = players.filter(p =>
-      (!q || [p.nickname, p.name, p.city, p.team, countryName(p.country)].join(' ').toLowerCase().includes(q)) &&
+      (!q || [p.nickname, p.name, p.id, p.city, p.team, countryName(p.country)].join(' ').toLowerCase().includes(q)) &&
       (!filters.role || (p.roles || []).includes(filters.role)) &&
       (!filters.rank || rankInfo(p.rank).name === filters.rank));
     document.getElementById('count').textContent = `Найдено игроков: ${list.length}`;
@@ -212,6 +329,7 @@ function renderList() {
 }
 
 function renderProfile(p, tab) {
+  stopTeamBannerRotation();
   const fact = (k, v) => v ? `<div><small>${k}</small><b>${esc(v)}</b></div>` : '';
   const res = p.results || [];
   document.title = `${p.nickname} | BScout`;
@@ -220,61 +338,6 @@ function renderProfile(p, tab) {
       ${(p.achievements||[]).length ? `<h2>Достижения</h2><ul class="ach">${p.achievements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       <h2>Связаться</h2><div class="cts">${contactLinks(p.contacts)}</div>`;
   const results = res.length ? `<div class="res">${res.map(r => `<figure class="rc cut">
-      <div class="shot" ${r.screenshot ? `data-full="${esc(r.screenshot)}" tabindex="0" role="button" aria-label="Открыть скриншот"` : ''}>${r.screenshot ? `<img src="${esc(r.screenshot)}" alt="Скриншот: ${esc(r.team)}" loading="lazy" onerror="this.parentNode.textContent='Скриншот не найден'">` : 'Скриншот не добавлен'}</div>
+      ${shotBlock(r)}
       <figcaption><div class="nick">${esc(r.team)}</div><div class="sub">${[r.event, r.date].filter(Boolean).map(esc).join(', ')}</div>
-      ${r.result ? `<div class="tags"><span class="tag rank">${esc(r.result)}</span></div>` : ''}</figcaption></figure>`).join('')}</div>`
-    : '<div class="msg">Результаты пока не добавлены.</div>';
-  const on = tab === 'results';
-  app.innerHTML = `<a class="back" href="#">Все игроки</a>
-    <article class="prof">${flagBg(p)}<div>${photo(p)}</div><div>
-      <h1>${esc(p.nickname)}</h1>
-      <div class="tags">${rankBlock(p, true)}${(p.roles||[]).map(r => `<span class="tag">${esc(r)}</span>`).join('')}</div>
-      <nav class="tabs"><a href="#${esc(p.id)}" class="${on ? '' : 'on'}">Профиль</a><a href="#${esc(p.id)}/results" class="${on ? 'on' : ''}">Результаты (${res.length})</a></nav>
-      ${on ? results : info}
-    </div></article>`;
-  window.scrollTo(0, 0);
-}
-
-function route() {
-  const [id, tab] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const p = players.find(x => x.id === id);
-  document.title = 'BScout: скаутинг игроков Standoff 2';
-  p ? renderProfile(p, tab) : renderList();
-}
-
-document.querySelector('.logo').addEventListener('click', e => {
-  e.preventDefault();
-  filters.q = filters.role = filters.rank = '';
-  if (location.hash) history.pushState(null, '', location.pathname + location.search);
-  route();
-  window.scrollTo(0, 0);
-});
-
-const lb = document.getElementById('lb');
-const openShot = el => { lb.querySelector('img').src = el.dataset.full; lb.classList.add('on'); };
-lb.addEventListener('click', () => lb.classList.remove('on'));
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') lb.classList.remove('on');
-  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.full) openShot(e.target);
-});
-document.addEventListener('click', e => {
-  const sh = e.target.closest('[data-full]');
-  if (sh) return openShot(sh);
-  const b = e.target.closest('[data-copy]');
-  if (!b) return;
-  const text = b.dataset.copy, old = b.textContent;
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
-    () => { b.textContent = 'Скопировано'; setTimeout(() => b.textContent = old, 1500); },
-    () => { b.textContent = text; });
-});
-
-if (typeof PLAYERS === 'undefined') {
-  app.innerHTML = `<div class="msg"><h2>Не удалось загрузить players.js</h2><p>Проверь, что файл <code>players.js</code> лежит рядом с index.html и в нём нет синтаксических ошибок: пропущенной запятой между игроками или кавычки.</p>${window.__pe ? `<p style="margin-top:12px">Что пишет браузер: <code>${esc(window.__pe)}</code></p>` : ''}</div>`;
-} else {
-  players = PLAYERS;
-  route();
-  window.addEventListener('hashchange', route);
-}
-</script>
-</body>
-</html>
+      ${r.result ? `<div class="tags"><sp
