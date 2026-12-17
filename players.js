@@ -10,7 +10,7 @@ const PLAYERS = [
     "roles": [
       "IGL"
     ],
-    "rank": "Phoenix",
+    "rank": "The Legend",
     "team": "",
     "status": "Ищет команду",
     "about": "Ya Rasul",
@@ -35,12 +35,14 @@ const PLAYERS = [
     "rank": "The Legend 2300",
     "team": "talap",
     "status": "Ищет команду",
-    "achievements": [
-      "Резы https://t.me/akkaGg12"
-    ],
     "contacts": {
       "telegram": "akka202020"
-    }
+    },
+    "results": [
+      {
+        "link": "https://t.me/akkaGg12"
+      }
+    ]
   },
   {
     "id": "167988479",
@@ -63,5 +65,34 @@ const PLAYERS = [
     "contacts": {
       "telegram": "Fedosina75"
     }
+  },
+  {
+    "id": "251243560",
+    "nickname": "Фирменов666",
+    "name": "Дмитрий",
+    "age": 13,
+    "country": "RU",
+    "city": "Moscow",
+    "roles": [
+      "Entry"
+    ],
+    "rank": "The Legend 2200",
+    "team": "",
+    "status": "Ищет команду",
+    "about": "11с Дабл Легенда 2200\n12с Дабл 1900\nТалантливый и смешной пацан",
+    "contacts": {
+      "telegram": "f1rmennow666"
+    },
+    "results": [
+      {
+        "screenshots": [
+          "screenshots/251243560-1.jpg",
+          "screenshots/251243560-2.jpg",
+          "screenshots/251243560-3.jpg",
+          "screenshots/251243560-4.jpg",
+          "screenshots/251243560-5.jpg"
+        ]
+      }
+    ]
   }
 ];
