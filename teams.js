@@ -13,7 +13,7 @@ const TEAMS = [
     "id": "foersts",
     "name": "forests",
     "banner": "Teams/forests.jpg",
-    "telegram": "@ulofur",
+    "telegram": "@forest_8881",
     "active": true
   },
   {
